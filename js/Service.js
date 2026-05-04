@@ -1,22 +1,25 @@
 class SchedulerService {
-  runFCFS(processes) {
-    const sorted = processes
-      .map((p, i) => ({ ...p, _idx: i }))
-      .sort((a, b) => a.arrivalTime - b.arrivalTime || a._idx - b._idx);
+  runFCFS(processList) {
+    const sortedProcesses = processList
+      .map((process, index) => ({ ...process, originalIndex: index }))
+      .sort(
+        (a, b) =>
+          a.arrivalTime - b.arrivalTime || a.originalIndex - b.originalIndex,
+      );
 
-    const results = [];
+    const scheduledResults = [];
     let currentTime = 0;
 
-    for (const p of sorted) {
-      const startTime = Math.max(currentTime, p.arrivalTime);
-      const finishTime = startTime + p.burstTime;
-      const waitingTime = startTime - p.arrivalTime;
-      const turnaroundTime = finishTime - p.arrivalTime;
+    for (const process of sortedProcesses) {
+      const startTime = Math.max(currentTime, process.arrivalTime);
+      const finishTime = startTime + process.burstTime;
+      const waitingTime = startTime - process.arrivalTime;
+      const turnaroundTime = finishTime - process.arrivalTime;
 
-      results.push({
-        processId: p.id,
-        arrivalTime: p.arrivalTime,
-        burstTime: p.burstTime,
+      scheduledResults.push({
+        processId: process.id,
+        arrivalTime: process.arrivalTime,
+        burstTime: process.burstTime,
         startTime,
         finishTime,
         waitingTime,
@@ -26,40 +29,49 @@ class SchedulerService {
       currentTime = finishTime;
     }
 
-    return results;
+    return scheduledResults;
   }
 
-  runSJF(processes) {
-    const remaining = processes.map((p, i) => ({ ...p, _idx: i }));
-    const results = [];
+  runSJF(processList) {
+    const remainingProcesses = processList.map((process, index) => ({
+      ...process,
+      originalIndex: index,
+    }));
+
+    const scheduledResults = [];
     let currentTime = 0;
 
-    while (remaining.length > 0) {
-      const available = remaining.filter((p) => p.arrivalTime <= currentTime);
+    while (remainingProcesses.length > 0) {
+      const availableProcesses = remainingProcesses.filter(
+        (process) => process.arrivalTime <= currentTime,
+      );
 
-      if (available.length === 0) {
-        const nextArrival = Math.min(...remaining.map((p) => p.arrivalTime));
-        currentTime = nextArrival;
+      if (availableProcesses.length === 0) {
+        const nextArrivalTime = Math.min(
+          ...remainingProcesses.map((process) => process.arrivalTime),
+        );
+        currentTime = nextArrivalTime;
         continue;
       }
 
-      available.sort(
+      availableProcesses.sort(
         (a, b) =>
           a.burstTime - b.burstTime ||
           a.arrivalTime - b.arrivalTime ||
-          a._idx - b._idx,
+          a.originalIndex - b.originalIndex,
       );
 
-      const chosen = available[0];
-      const startTime = currentTime;
-      const finishTime = startTime + chosen.burstTime;
-      const waitingTime = startTime - chosen.arrivalTime;
-      const turnaroundTime = finishTime - chosen.arrivalTime;
+      const selectedProcess = availableProcesses[0];
 
-      results.push({
-        processId: chosen.id,
-        arrivalTime: chosen.arrivalTime,
-        burstTime: chosen.burstTime,
+      const startTime = currentTime;
+      const finishTime = startTime + selectedProcess.burstTime;
+      const waitingTime = startTime - selectedProcess.arrivalTime;
+      const turnaroundTime = finishTime - selectedProcess.arrivalTime;
+
+      scheduledResults.push({
+        processId: selectedProcess.id,
+        arrivalTime: selectedProcess.arrivalTime,
+        burstTime: selectedProcess.burstTime,
         startTime,
         finishTime,
         waitingTime,
@@ -68,10 +80,10 @@ class SchedulerService {
 
       currentTime = finishTime;
 
-      const idx = remaining.indexOf(chosen);
-      remaining.splice(idx, 1);
+      const indexToRemove = remainingProcesses.indexOf(selectedProcess);
+      remainingProcesses.splice(indexToRemove, 1);
     }
 
-    return results;
+    return scheduledResults;
   }
 }
