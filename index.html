@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive CPU Scheduling Simulator — visualize FCFS and SJF scheduling algorithms with Gantt charts and performance metrics." />
+  <title>CPU Scheduling Simulator</title>
+  <link rel="stylesheet" href="css/scheduler.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1>CPU Scheduling Simulator</h1>
+    <p>Visualize FCFS &amp; SJF scheduling algorithms</p>
+  </header>
+
+  <!-- Top Section: Process Table + Controls -->
+  <section class="top-section">
+
+    <!-- Left Card — Process Table -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Process Table</div>
+      <table class="process-table">
+        <thead>
+          <tr>
+            <th>Process</th>
+            <th>Arrival</th>
+            <th>Burst</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="process-table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Right Card — Controls -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙️</span> Controls</div>
+
+      <!-- Algorithm Toggle -->
+      <div class="algo-toggle">
+        <button class="algo-btn active" data-algo="FCFS">FCFS</button>
+        <button class="algo-btn" data-algo="SJF">SJF</button>
+      </div>
+
+      <!-- Inputs -->
+      <div class="input-group">
+        <label for="arrival-time">Arrival Time</label>
+        <input type="number" id="arrival-time" min="0" placeholder="e.g. 0" />
+      </div>
+      <div class="input-group">
+        <label for="burst-time">Burst Time</label>
+        <input type="number" id="burst-time" min="1" placeholder="e.g. 5" />
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="btn-row">
+        <button class="btn btn-add" id="btn-add">Add Process</button>
+        <button class="btn btn-clear" id="btn-clear">Clear All</button>
+      </div>
+      <button class="btn-run" id="btn-run">▶ Run Algorithm</button>
+
+      <!-- Error Area -->
+      <div class="error-area" id="error-area"></div>
+    </div>
+  </section>
+
+  <!-- Results Section (hidden until Run) -->
+  <section class="results-section" id="results-section">
+
+    <!-- Gantt Chart -->
+    <h2 class="section-title">Gantt Chart</h2>
+    <div class="gantt-wrapper">
+      <div id="gantt-chart"></div>
+    </div>
+
+    <!-- Metrics -->
+    <h2 class="section-title">Performance Metrics</h2>
+    <div class="metrics-grid" id="metrics-container"></div>
+
+    <!-- Result Table -->
+    <h2 class="section-title">Detailed Results</h2>
+    <div class="result-table-wrapper">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Process</th>
+            <th>Arrival</th>
+            <th>Burst</th>
+            <th>Start</th>
+            <th>Finish</th>
+            <th>Waiting</th>
+            <th>Turnaround</th>
+          </tr>
+        </thead>
+        <tbody id="result-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Scripts -->
+  <script src="js/Model.js"></script>
+  <script src="js/Service.js"></script>
+  <script src="js/View.js"></script>
+  <script src="js/Controller.js"></script>
+  <script>
+    const app = new Controller(new Model(), new SchedulerService(), new View());
+    app.init();
+  </script>
+</body>
+</html>
